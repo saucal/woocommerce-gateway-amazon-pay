@@ -3,7 +3,7 @@ Contributors: amazonpay, woocommerce, automattic, saucal, woothemes, akeda, jeff
 Tags: woocommerce, amazon, checkout, payments, e-commerce, ecommerce
 Requires at least: 5.5
 Tested up to: 7.1.4
-Stable tag: 2.7.0-rc1
+Stable tag: 2.6.4
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -79,6 +79,13 @@ WordPress codex contains [instructions on how to do this here](http://codex.word
 Automatic updates should work like a charm; as always though, ensure you backup your site just in case.
 
 == Changelog ==
+
+= 2.7.0 - 2026-xx-xx =
+
+* Add - Automatic capture for asynchronous authorizations.
+* Update - Amazon Pay SDK to v2.8.1.
+* Dev - Bumped tested up to WordPress v7.1.4.
+* Dev - Bumped tested up to WooCommerce v11.3.
 
 = 2.6.4 - 2026-10-29 =
 
