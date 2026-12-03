@@ -8,8 +8,8 @@
  * Author URI: https://pay.amazon.com/
  * Text Domain: woocommerce-gateway-amazon-payments-advanced
  * Domain Path: /languages/
- * Tested up to: 7.1.3
- * WC tested up to: 11.2.1
+ * Tested up to: 7.1.4
+ * WC tested up to: 11.3
  * WC requires at least: 8.5
  * Requires PHP: 7.4
  *

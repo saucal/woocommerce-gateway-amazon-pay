@@ -1,5 +1,12 @@
 *** Amazon Pay Changelog ***
 
+= 2.7.0 - 2026-xx-xx =
+
+* Add - Automatic capture for asynchronous authorizations.
+* Update - Amazon Pay SDK to v2.8.1.
+* Dev - Bumped tested up to WordPress v7.1.4.
+* Dev - Bumped tested up to WooCommerce v11.3.
+
 = 2.6.4 - 2026-10-29 =
 
 * Fix - Harden return callback for Classic Checkout.
