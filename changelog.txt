@@ -1,6 +1,6 @@
 *** Amazon Pay Changelog ***
 
-= 2.7.0 - 2026-xx-xx =
+= 2.7.0 - 2026-12-03 =
 
 * Add - Automatic capture for asynchronous authorizations.
 * Update - Amazon Pay SDK to v2.8.1.
