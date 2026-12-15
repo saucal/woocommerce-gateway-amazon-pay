@@ -423,7 +423,7 @@ class WC_Amazon_Payments_Advanced_API extends WC_Amazon_Payments_Advanced_API_Ab
 	public static function get_create_checkout_session_config( $redirect_url = null ) {
 		static $config = array();
 
-		$cached_config = empty( $redirect_url ) ? $redirect_url : 'default';
+		$cached_config = empty( $redirect_url ) ? 'default' : $redirect_url;
 
 		if ( ! empty( $config[ $cached_config ] ) && ! is_wp_error( $config[ $cached_config ] ) ) {
 			return $config[ $cached_config ];
