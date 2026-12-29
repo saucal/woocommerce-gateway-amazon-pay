@@ -1409,6 +1409,22 @@ class WC_Gateway_Amazon_Payments_Advanced extends WC_Gateway_Amazon_Payments_Adv
 
 		$formatted_session_data = $this->get_woocommerce_data();
 
+		// An Amazon address without a second line or a company omits those keys, so the values posted by the hidden
+		// fields would survive and be mixed into the Amazon address. Clear them, unless the field is still required in
+		// this flow's final checkout fields (e.g. made required through the woocommerce_checkout_fields filter): a
+		// required field is shown to the buyer when Amazon does not provide it.
+		foreach ( array( 'billing', 'shipping' ) as $type ) {
+			if ( empty( $formatted_session_data[ $type . '_address_1' ] ) ) {
+				continue;
+			}
+			$fields = WC()->checkout()->get_checkout_fields( $type );
+			foreach ( array( $type . '_company', $type . '_address_2' ) as $key ) {
+				if ( empty( $fields[ $key ]['required'] ) && ! isset( $formatted_session_data[ $key ] ) ) {
+					$formatted_session_data[ $key ] = '';
+				}
+			}
+		}
+
 		$data = array_merge( $data, array_intersect_key( $formatted_session_data, $data ) ); // only set data that exists in data.
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_REQUEST['amazon_link'] ) ) {
