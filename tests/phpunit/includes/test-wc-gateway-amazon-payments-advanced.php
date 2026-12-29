@@ -695,6 +695,144 @@ class WC_Gateway_Amazon_Payments_Advanced_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test an Amazon address with a single line clears the stale second line and company.
+	 *
+	 * @return void
+	 */
+	public function test_checkout_data_clears_lines_missing_from_amazon_address() : void {
+		$data = $this->get_posted_data_for_amazon_address(
+			array(
+				'Name'         => 'Amazon Buyer',
+				'AddressLine1' => 'New Street 1',
+				'City'         => 'New City',
+				'PostalCode'   => '28001',
+				'CountryCode'  => 'ES',
+			)
+		);
+
+		foreach ( array( 'billing', 'shipping' ) as $type ) {
+			$this->assertSame( 'New Street 1', $data[ $type . '_address_1' ] );
+			$this->assertSame( '', $data[ $type . '_address_2' ] );
+			$this->assertSame( '', $data[ $type . '_company' ] );
+		}
+	}
+
+	/**
+	 * Test an Amazon address with all three lines fills the company and both address lines.
+	 *
+	 * @return void
+	 */
+	public function test_checkout_data_uses_all_amazon_address_lines() : void {
+		$data = $this->get_posted_data_for_amazon_address(
+			array(
+				'Name'         => 'Amazon Buyer',
+				'AddressLine1' => 'New Company',
+				'AddressLine2' => 'New Street 1',
+				'AddressLine3' => 'Floor 2',
+				'City'         => 'New City',
+				'PostalCode'   => '28001',
+				'CountryCode'  => 'ES',
+			)
+		);
+
+		foreach ( array( 'billing', 'shipping' ) as $type ) {
+			$this->assertSame( 'New Company', $data[ $type . '_company' ] );
+			$this->assertSame( 'New Street 1', $data[ $type . '_address_1' ] );
+			$this->assertSame( 'Floor 2', $data[ $type . '_address_2' ] );
+		}
+	}
+
+	/**
+	 * Test an Amazon address with two lines clears the stale company.
+	 *
+	 * @return void
+	 */
+	public function test_checkout_data_clears_company_missing_from_two_line_amazon_address() : void {
+		$data = $this->get_posted_data_for_amazon_address(
+			array(
+				'Name'         => 'Amazon Buyer',
+				'AddressLine1' => 'New Street 1',
+				'AddressLine2' => 'Floor 2',
+				'City'         => 'New City',
+				'PostalCode'   => '28001',
+				'CountryCode'  => 'ES',
+			)
+		);
+
+		foreach ( array( 'billing', 'shipping' ) as $type ) {
+			$this->assertSame( '', $data[ $type . '_company' ] );
+			$this->assertSame( 'New Street 1', $data[ $type . '_address_1' ] );
+			$this->assertSame( 'Floor 2', $data[ $type . '_address_2' ] );
+		}
+	}
+
+	/**
+	 * Test a required field the Amazon address does not have keeps the value the buyer entered.
+	 *
+	 * @return void
+	 */
+	public function test_checkout_data_keeps_required_field_missing_from_amazon_address() : void {
+		$require_company = static function ( $fields ) {
+			$fields['billing']['billing_company']['required'] = true;
+			return $fields;
+		};
+		add_filter( 'woocommerce_checkout_fields', $require_company );
+		// The checkout fields are cached on the checkout object.
+		WC()->checkout()->checkout_fields = null;
+
+		try {
+			$data = $this->get_posted_data_for_amazon_address(
+				array(
+					'Name'         => 'Amazon Buyer',
+					'AddressLine1' => 'New Street 1',
+					'CountryCode'  => 'ES',
+				)
+			);
+		} finally {
+			remove_filter( 'woocommerce_checkout_fields', $require_company );
+			WC()->checkout()->checkout_fields = null;
+		}
+
+		$this->assertSame( 'Old Company', $data['billing_company'] );
+		$this->assertSame( '', $data['billing_address_2'] );
+		$this->assertSame( '', $data['shipping_company'] );
+	}
+
+	/**
+	 * Run posted checkout data, holding an older address, through the gateway for an Amazon address.
+	 *
+	 * @param array $address Amazon shipping address.
+	 * @return array
+	 */
+	protected function get_posted_data_for_amazon_address( array $address ) : array {
+		$this->set_amazon_checkout_session( 'TEST_CHECKOUT_SESSION_ID' );
+		WC_Mocker_Gateway_Amazon_Payments_Advanced::$session_props = array(
+			'buyer'           => (object) array(
+				'name'  => 'Amazon Buyer',
+				'email' => 'buyer@example.org',
+			),
+			'shippingAddress' => (object) $address,
+		);
+
+		$mock_gateway     = new WC_Mocker_Gateway_Amazon_Payments_Advanced();
+		$mock_gateway->id = 'amazon_payments_advanced';
+
+		$posted = array( 'payment_method' => $mock_gateway->id );
+		foreach ( array( 'billing', 'shipping' ) as $type ) {
+			$posted[ $type . '_company' ]   = 'Old Company';
+			$posted[ $type . '_address_1' ] = 'Old Street 9';
+			$posted[ $type . '_address_2' ] = 'Old Building';
+		}
+
+		try {
+			return $mock_gateway->use_checkout_session_data( $posted );
+		} finally {
+			WC_Mocker_Gateway_Amazon_Payments_Advanced::$session_props = array();
+			$this->set_amazon_checkout_session( null );
+		}
+	}
+
+	/**
 	 * Abort a redirect by throwing its location.
 	 *
 	 * @param string $location Redirect location.
